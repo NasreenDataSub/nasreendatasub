@@ -199,6 +199,77 @@ function buy(name){
     });
 }
 
+function buyData(){
+  const old = document.getElementById('serviceModal');
+  if(old) old.remove();
+
+  const modal = document.createElement('div');
+  modal.id = 'serviceModal';
+  modal.innerHTML = `
+    <div class="modal-content">
+      <h2>Buy Data</h2>
+
+      <label>Network</label>
+      <select id="dataNetwork">
+        <option value="MTN">MTN</option>
+        <option value="Airtel">Airtel</option>
+        <option value="Glo">Glo</option>
+        <option value="9mobile">9mobile</option>
+      </select>
+
+      <label>Phone Number</label>
+      <input id="dataPhone" type="tel" placeholder="Enter phone number">
+
+      <label>Data Plan</label>
+      <select id="dataPlan">
+        <option value="500MB" data-price="150">500MB - ₦150</option>
+        <option value="1GB" data-price="300">1GB - ₦300</option>
+        <option value="2GB" data-price="600">2GB - ₦600</option>
+        <option value="5GB" data-price="1500">5GB - ₦1,500</option>
+      </select>
+
+      <button onclick="confirmDataPurchase()">Continue</button>
+      <button onclick="document.getElementById('serviceModal').remove()">Cancel</button>
+      <p>Demo only — no real data will be delivered.</p>
+    </div>
+  `;
+  document.body.appendChild(modal);
+}
+
+function confirmDataPurchase(){
+  const network = document.getElementById('dataNetwork').value;
+  const phone = document.getElementById('dataPhone').value.trim();
+  const plan = document.getElementById('dataPlan');
+  const amount = Number(plan.options[plan.selectedIndex].dataset.price);
+  const planName = plan.value;
+
+  if(!/^0[0-9]{10}$/.test(phone)){
+    alert('Enter a valid 11-digit phone number.');
+    return;
+  }
+
+  if(typeof wallet === 'undefined' || wallet < amount){
+    alert('Insufficient demo wallet balance.');
+    return;
+  }
+
+  wallet -= amount;
+  if(typeof save === 'function') save();
+
+  if(typeof transactions !== 'undefined'){
+    transactions.unshift({
+      type: 'Data',
+      details: network + ' ' + planName + ' - ' + phone,
+      amount: amount,
+      status: 'Demo - Not Delivered',
+      date: new Date().toLocaleString()
+    });
+  }
+
+  if(typeof render === 'function') render();
+  document.getElementById('serviceModal').remove();
+  alert('Demo data order recorded. No real data was delivered.');
+}
 function authMessage(s){document.getElementById('authStatus').textContent=s}
 function setUser(user){
   if(!user){
