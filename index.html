@@ -205,70 +205,135 @@ function buyData(){
 
   const modal = document.createElement('div');
   modal.id = 'serviceModal';
+
   modal.innerHTML = `
-    <div style="position:fixed;inset:0;background:#f1f5ff;z-index:9999;padding:25px 18px;overflow:auto;font-family:Arial,sans-serif">
-      <h2>Buy Data</h2>
+    <div style="
+      position:fixed;inset:0;background:#f1f5ff;
+      z-index:9999;padding:25px 18px;
+      overflow:auto;font-family:Arial,sans-serif">
 
-      <label>Network</label>
-      <select id="dataNetwork">
-        <option value="MTN">MTN</option>
-        <option value="Airtel">Airtel</option>
-        <option value="Glo">Glo</option>
-        <option value="9mobile">9mobile</option>
-      </select>
+      <button id="closeData" style="
+        border:0;background:#e5edff;color:#0755bd;
+        padding:12px 20px;border-radius:10px">
+        ← Back
+      </button>
 
-      <label>Phone Number</label>
-      <input id="dataPhone" type="tel" placeholder="Enter phone number">
+      <h2 style="color:#14213d;margin-top:30px">
+        Data Purchase
+      </h2>
 
-      <label>Data Plan</label>
-      <select id="dataPlan">
-        <option value="500MB" data-price="150">500MB - ₦150</option>
-        <option value="1GB" data-price="300">1GB - ₦300</option>
-        <option value="2GB" data-price="600">2GB - ₦600</option>
-        <option value="5GB" data-price="1500">5GB - ₦1,500</option>
-      </select>
+      <p style="color:#718096">
+        Enter your data details below
+      </p>
 
-      <button onclick="confirmDataPurchase()">Continue</button>
-      <button onclick="document.getElementById('serviceModal').remove()">Cancel</button>
-      <p>Demo only — no real data will be delivered.</p>
+      <form id="dataForm" style="
+        background:white;padding:22px;
+        border-radius:22px;margin-top:25px">
+
+        <label>Network</label>
+        <select id="dataNetwork" required style="
+          width:100%;padding:17px;margin:10px 0 22px;
+          border:1px solid #d5dce8;border-radius:12px;
+          font-size:17px;background:white">
+          <option value="">Select Network</option>
+          <option>MTN</option>
+          <option>Airtel</option>
+          <option>Glo</option>
+          <option>9mobile</option>
+        </select>
+
+        <label>Phone Number</label>
+        <input id="dataPhone" type="tel"
+          maxlength="11"
+          placeholder="Enter 11-digit phone number"
+          required style="
+          width:100%;box-sizing:border-box;
+          padding:17px;margin:10px 0 22px;
+          border:1px solid #d5dce8;
+          border-radius:12px;font-size:17px">
+
+        <label>Data Plan</label>
+        <select id="dataPlan" required style="
+          width:100%;padding:17px;margin:10px 0 25px;
+          border:1px solid #d5dce8;border-radius:12px;
+          font-size:17px;background:white">
+          <option value="">Select Data Plan</option>
+          <option value="500MB" data-price="150">500MB - ₦150</option>
+          <option value="1GB" data-price="300">1GB - ₦300</option>
+          <option value="2GB" data-price="600">2GB - ₦600</option>
+          <option value="5GB" data-price="1500">5GB - ₦1,500</option>
+        </select>
+
+        <button type="submit" style="
+          width:100%;padding:18px;
+          background:#0755bd;color:white;
+          border:0;border-radius:13px;
+          font-size:18px;font-weight:bold">
+          Continue
+        </button>
+      </form>
+
+      <p style="color:#718096">
+        Demo only — no real data will be delivered.
+      </p>
     </div>
   `;
+
   document.body.appendChild(modal);
-}
 
-function confirmDataPurchase(){
-  const network = document.getElementById('dataNetwork').value;
-  const phone = document.getElementById('dataPhone').value.trim();
-  const plan = document.getElementById('dataPlan');
-  const amount = Number(plan.options[plan.selectedIndex].dataset.price);
-  const planName = plan.value;
+  document.getElementById('closeData').onclick =
+    () => modal.remove();
 
-  if(!/^0[0-9]{10}$/.test(phone)){
-    alert('Enter a valid 11-digit phone number.');
-    return;
-  }
+  document.getElementById('dataForm')
+    .addEventListener('submit', function(e){
+      e.preventDefault();
 
-  if(typeof wallet === 'undefined' || wallet < amount){
-    alert('Insufficient demo wallet balance.');
-    return;
-  }
+      const network =
+        document.getElementById('dataNetwork').value;
+      const phone =
+        document.getElementById('dataPhone').value.trim();
+      const plan =
+        document.getElementById('dataPlan');
+      const planName = plan.value;
+      const amount =
+        Number(plan.options[plan.selectedIndex].dataset.price);
 
-  wallet -= amount;
-  if(typeof save === 'function') save();
+      if(!/^0[0-9]{10}$/.test(phone)){
+        alert('Enter a valid 11-digit phone number.');
+        return;
+      }
 
-  if(typeof transactions !== 'undefined'){
-    transactions.unshift({
-      type: 'Data',
-      details: network + ' ' + planName + ' - ' + phone,
-      amount: amount,
-      status: 'Demo - Not Delivered',
-      date: new Date().toLocaleString()
+      if(!Number.isFinite(amount) || amount <= 0){
+        alert('Select a valid data plan.');
+        return;
+      }
+
+      if(amount > wallet){
+        alert('Insufficient demo balance.');
+        return;
+      }
+
+      if(!confirm(
+        'Confirm Data Purchase?\nNetwork: '+network+
+        '\nPhone: '+phone+'\nPlan: '+planName+
+        '\nAmount: ₦'+amount
+      )) return;
+
+      wallet -= amount;
+
+      tx.push({
+        name:'Data - '+network+' - '+planName+' - '+phone,
+        amount:amount,
+        status:'Demo - Not Delivered',
+        date:new Date().toLocaleString()
+      });
+
+      save();
+      modal.remove();
+      render();
+
+      alert('Demo request recorded. No real data was delivered.');
     });
-  }
-
-  if(typeof render === 'function') render();
-  document.getElementById('serviceModal').remove();
-  alert('Demo data order recorded. No real data was delivered.');
 }
 
 function authMessage(s){document.getElementById('authStatus').textContent=s}
