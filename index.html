@@ -487,6 +487,128 @@ function buyElectricity(){
     });
 }
 
+function buyCableTV(){
+  const old = document.getElementById('serviceModal');
+  if(old) old.remove();
+
+  const modal = document.createElement('div');
+  modal.id = 'serviceModal';
+
+  modal.innerHTML = `
+    <div style="position:fixed;inset:0;background:#f1f5ff;
+      z-index:9999;padding:25px 18px;overflow:auto;
+      font-family:Arial,sans-serif">
+
+      <button id="closeCable" style="
+        border:0;background:#e5edff;color:#0755bd;
+        padding:12px 20px;border-radius:10px">
+        ← Back
+      </button>
+
+      <h2 style="color:#14213d;margin-top:30px">
+        Cable TV Subscription
+      </h2>
+
+      <p style="color:#718096">Enter your subscription details below</p>
+
+      <form id="cableForm" style="
+        background:white;padding:22px;
+        border-radius:22px;margin-top:25px">
+
+        <label>TV Provider</label>
+        <select id="cableProvider" required style="
+          width:100%;padding:17px;margin:10px 0 22px;
+          border:1px solid #d5dce8;border-radius:12px;
+          font-size:17px;background:white">
+          <option value="">Select Provider</option>
+          <option>DStv</option>
+          <option>GOtv</option>
+          <option>Startimes</option>
+        </select>
+
+        <label>Smartcard / IUC Number</label>
+        <input id="smartcardNumber" type="text"
+          inputmode="numeric" placeholder="Enter Smartcard / IUC Number"
+          required style="
+          width:100%;box-sizing:border-box;padding:17px;
+          margin:10px 0 22px;border:1px solid #d5dce8;
+          border-radius:12px;font-size:17px">
+
+        <label>Subscription Plan</label>
+        <select id="cablePlan" required style="
+          width:100%;padding:17px;margin:10px 0 22px;
+          border:1px solid #d5dce8;border-radius:12px;
+          font-size:17px;background:white">
+          <option value="">Select Plan</option>
+          <option value="1000">Basic - ₦1,000</option>
+          <option value="2000">Standard - ₦2,000</option>
+          <option value="3500">Family - ₦3,500</option>
+          <option value="5000">Premium - ₦5,000</option>
+        </select>
+
+        <button type="submit" style="
+          width:100%;padding:18px;background:#0755bd;
+          color:white;border:0;border-radius:13px;
+          font-size:18px;font-weight:bold">
+          Continue
+        </button>
+      </form>
+
+      <p style="color:#718096">
+        Demo only — no real cable subscription will be delivered.
+      </p>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+
+  document.getElementById('closeCable').onclick =
+    () => modal.remove();
+
+  document.getElementById('cableForm')
+    .addEventListener('submit', function(e){
+      e.preventDefault();
+
+      const provider =
+        document.getElementById('cableProvider').value;
+      const smartcard =
+        document.getElementById('smartcardNumber').value.trim();
+      const amount =
+        Number(document.getElementById('cablePlan').value);
+
+      if(!/^[0-9]{6,20}$/.test(smartcard)){
+        alert('Enter a valid Smartcard / IUC Number.');
+        return;
+      }
+
+      if(amount > wallet){
+        alert('Insufficient demo balance.');
+        return;
+      }
+
+      if(!confirm(
+        'Confirm Cable TV Subscription?\nProvider: '+provider+
+        '\nSmartcard: '+smartcard+
+        '\nAmount: ₦'+amount
+      )) return;
+
+      wallet -= amount;
+
+      tx.push({
+        name:'Cable TV - '+provider+' - '+smartcard,
+        amount:amount,
+        status:'Demo - Not Delivered',
+        date:new Date().toLocaleString()
+      });
+
+      save();
+      modal.remove();
+      render();
+
+      alert('Demo request recorded. No real cable subscription was made.');
+    });
+}
+
 function authMessage(s){document.getElementById('authStatus').textContent=s}
 function setUser(user){
   if(!user){
