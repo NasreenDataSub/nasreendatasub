@@ -608,6 +608,131 @@ function buyCableTV(){
     });
 }
 
+function buyEducation(){
+  const old = document.getElementById('serviceModal');
+  if(old) old.remove();
+
+  const modal = document.createElement('div');
+  modal.id = 'serviceModal';
+
+  modal.innerHTML = `
+    <div style="position:fixed;inset:0;background:#f1f5ff;
+      z-index:9999;padding:25px 18px;overflow:auto;
+      font-family:Arial,sans-serif">
+
+      <button id="closeEducation" style="
+        border:0;background:#e5edff;color:#0755bd;
+        padding:12px 20px;border-radius:10px">
+        ← Back
+      </button>
+
+      <h2 style="color:#14213d;margin-top:30px">
+        Education PIN Purchase
+      </h2>
+
+      <p style="color:#718096">Enter your examination PIN details below</p>
+
+      <form id="educationForm" style="
+        background:white;padding:22px;
+        border-radius:22px;margin-top:25px">
+
+        <label>Examination Type</label>
+        <select id="examType" required style="
+          width:100%;padding:17px;margin:10px 0 22px;
+          border:1px solid #d5dce8;border-radius:12px;
+          font-size:17px;background:white">
+          <option value="">Select Examination</option>
+          <option>WAEC</option>
+          <option>NECO</option>
+          <option>JAMB</option>
+          <option>NABTEB</option>
+        </select>
+
+        <label>Quantity</label>
+        <select id="examQuantity" required style="
+          width:100%;padding:17px;margin:10px 0 22px;
+          border:1px solid #d5dce8;border-radius:12px;
+          font-size:17px;background:white">
+          <option value="">Select Quantity</option>
+          <option value="1">1 PIN - ₦1,000</option>
+          <option value="2">2 PINs - ₦2,000</option>
+          <option value="3">3 PINs - ₦3,000</option>
+        </select>
+
+        <label>Amount (₦)</label>
+        <input id="examAmount" type="text" readonly
+          style="width:100%;box-sizing:border-box;
+          padding:17px;margin:10px 0 25px;
+          border:1px solid #d5dce8;border-radius:12px;
+          font-size:17px;background:#f1f5ff">
+
+        <button type="submit" style="
+          width:100%;padding:18px;background:#0755bd;
+          color:white;border:0;border-radius:13px;
+          font-size:18px;font-weight:bold">
+          Continue
+        </button>
+      </form>
+
+      <p style="color:#718096">
+        Demo only — no real examination PIN will be delivered.
+      </p>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+
+  document.getElementById('closeEducation').onclick =
+    () => modal.remove();
+
+  const quantity = document.getElementById('examQuantity');
+  const amount = document.getElementById('examAmount');
+
+  quantity.addEventListener('change', function(){
+    amount.value = this.value ? '₦' + (Number(this.value) * 1000).toLocaleString() : '';
+  });
+
+  document.getElementById('educationForm')
+    .addEventListener('submit', function(e){
+      e.preventDefault();
+
+      const exam = document.getElementById('examType').value;
+      const qty = Number(quantity.value);
+      const total = qty * 1000;
+
+      if(!exam || !qty || total <= 0){
+        alert('Please complete all fields.');
+        return;
+      }
+
+      if(total > wallet){
+        alert('Insufficient demo balance.');
+        return;
+      }
+
+      if(!confirm(
+        'Confirm Education PIN Purchase?\nExamination: '+exam+
+        '\nQuantity: '+qty+
+        '\nAmount: ₦'+total
+      )) return;
+
+      wallet -= total;
+
+      tx.push({
+        name:'Education PIN - '+exam+' - '+qty+' PIN(s)',
+        amount:total,
+        status:'Demo - Not Delivered',
+        date:new Date().toLocaleString()
+      });
+
+      save();
+      modal.remove();
+      render();
+
+      alert('Demo request recorded. No real examination PIN was delivered.');
+    });
+}
+
 function authMessage(s){document.getElementById('authStatus').textContent=s}
 function setUser(user){
   if(!user){
