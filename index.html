@@ -32,7 +32,17 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
 <body>
 <header><div class="top"><div><div class="brand">NASREENDATASUB</div><div class="tag">Fast • Simple • Reliable</div></div><div>💠</div></div><p>Welcome to your VTU service demo</p></header>
 <main>
-<section class="balance"><div class="small">DEMO WALLET BALANCE</div><div class="amount" id="balance">₦0.00</div><div class="row"><button onclick="demoFund()">Add demo funds</button><button class="secondary" onclick="showPage('transactions')">Transactions</button></div></section>
+<section class="balance"><div class="small">DEMO WALLET BALANCE</div><div class="amount" id="balance">₦0.00</div><div <div style="display:flex;gap:12px;margin-top:18px">
+  <div style="flex:1;background:#eaf1ff;padding:14px;border-radius:12px">
+    <div class="small">TOTAL FUNDED</div>
+    <b id="totalFunded">₦0.00</b>
+  </div>
+
+  <div style="flex:1;background:#eaf1ff;padding:14px;border-radius:12px">
+    <div class="small">TOTAL SPENT</div>
+    <b id="totalSpent">₦0.00</b>
+  </div>
+</div> class="row"><button onclick="demoFund()">Add demo funds</button><button class="secondary" onclick="showPage('transactions')">Transactions</button></div></section>
 <nav><button onclick="showPage('home')">Home</button><button onclick="showPage('profile')">Account</button><button onclick="showPage('transactions')">History</button></nav>
 <section id="home"><h2>Our Services</h2><div class="grid">
 <button class="service" onclick="buy('Airtime')"><span class="emoji">📱</span><b>Airtime</b><span class="small">Airtime Service</span></button>
