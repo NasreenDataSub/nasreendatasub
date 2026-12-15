@@ -809,7 +809,7 @@ function setUser(user){
   document.getElementById('logoutBtn').classList.add('hidden');
   return;
 }
-loadSupabaseWallet(user)
+loadSupabaseWallet(user);
   document.getElementById('fullName').value =
     user.user_metadata?.full_name || '';
 
