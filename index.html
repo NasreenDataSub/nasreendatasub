@@ -808,6 +808,7 @@ function setUser(user){
     );
     document.getElementById('logoutBtn').classList.add('hidden');
     return;
+loadSupabaseWallet(user);
   }
 
   document.getElementById('fullName').value =
