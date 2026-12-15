@@ -804,11 +804,9 @@ function setUser(user){
   if(!user){
     authMessage('You are not signed in. Create an account or sign in below.');
     ['registerBtn','loginBtn'].forEach(id=>
-      document.getElementById(id).classList.remove('hidden')
-    );
-    document.getElementById('logoutBtn').classList.add('hidden');
+      document.getElementById(id).classList.remove('hidden');
+loadSupabaseWallet(user); document.getElementById('logoutBtn').classList.add('hidden');
     return;
-loadSupabaseWallet(user);
   }
 
   document.getElementById('fullName').value =
