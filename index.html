@@ -864,7 +864,7 @@ async function loadSupabaseWallet(user){
 
   const history = document.getElementById('history');
 
-  history.innerHTML = transactions.length
+  history.innerHTML = (transactions || []).length
     ? transactions.map(t => `
       <div class="panel">
         <b>${t.description}</b>
