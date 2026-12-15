@@ -802,13 +802,14 @@ function buyEducation(){
 function authMessage(s){document.getElementById('authStatus').textContent=s}
 function setUser(user){
   if(!user){
-    authMessage('You are not signed in. Create an account or sign in below.');
-    ['registerBtn','loginBtn'].forEach(id=>
-      document.getElementById(id).classList.remove('hidden');
-loadSupabaseWallet(user); document.getElementById('logoutBtn').classList.add('hidden');
-    return;
-  }
-
+  authMessage('You are not signed in. Create an account or sign in below.');
+  ['registerBtn','loginBtn'].forEach(id=>
+    document.getElementById(id).classList.remove('hidden')
+  );
+  document.getElementById('logoutBtn').classList.add('hidden');
+  return;
+}
+loadSupabaseWallet(user)
   document.getElementById('fullName').value =
     user.user_metadata?.full_name || '';
 
