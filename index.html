@@ -830,6 +830,51 @@ function setUser(user){
 async function registerAccount(){if(!supabaseClient){authMessage('Supabase key has not been added yet.');return}let name=document.getElementById('fullName').value.trim(),email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;if(!name||!email||password.length<8){authMessage('Enter your name, valid email and password of at least 8 characters.');return}let {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:location.origin+location.pathname}});if(error){authMessage(error.message);return}if(data.session){setUser(data.user);authMessage('Account created and signed in.')}else authMessage('Registration received. Check your email for a confirmation link.')}
 async function loginAccount(){if(!supabaseClient){authMessage('Supabase key has not been added yet.');return}let email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;if(!email||!password){authMessage('Enter your email and password.');return}let {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error){authMessage(error.message);return}setUser(data.user)}
 async function logoutAccount(){if(!supabaseClient)return;let {error}=await supabaseClient.auth.signOut();if(error){authMessage(error.message);return}setUser(null)}
+async function loadSupabaseWallet(user){
+  if(!supabaseClient || !user) return;
+
+  const {data: walletData, error: walletError} =
+    await supabaseClient
+      .from('wallets')
+      .select('balance')
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+  if(walletError){
+    console.error('Wallet error:', walletError.message);
+    return;
+  }
+
+  if(walletData){
+    document.getElementById('balance').textContent =
+      money(walletData.balance);
+  }
+
+  const {data: transactions, error: txError} =
+    await supabaseClient
+      .from('wallet_transactions')
+      .select('*')
+      .eq('user_id', user.id)
+      .order('created_at', {ascending:false});
+
+  if(txError){
+    console.error('Transaction error:', txError.message);
+    return;
+  }
+
+  const history = document.getElementById('history');
+
+  history.innerHTML = transactions.length
+    ? transactions.map(t => `
+      <div class="panel">
+        <b>${t.description}</b>
+        <p>${t.type}: ${money(t.amount)}</p>
+        <p>${t.status}</p>
+        <small>${new Date(t.created_at).toLocaleString()}</small>
+      </div>
+    `).join('')
+    : '<div class="small">No transactions yet.</div>';
+}
 async function initAuth(){if(!supabaseClient){authMessage('Supabase connection is prepared. Add your Publishable key in this file.');return}let {data:{session}}=await supabaseClient.auth.getSession();setUser(session?.user||null);supabaseClient.auth.onAuthStateChange((_event,s)=>setUser(s?.user||null))}
 render();initAuth();if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
