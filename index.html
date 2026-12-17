@@ -266,3 +266,13 @@ async function initAuth(){
     authMessage('Supabase connection error: ' + error.message);
   }
 }
+render();
+initAuth();
+
+if('serviceWorker' in navigator &&
+   location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
