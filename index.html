@@ -97,6 +97,24 @@ function render(){
   document.getElementById('balance').textContent =
     money(wallet);
 
+  const successful = tx.filter(
+    t => t.status === 'successful'
+  );
+
+  const totalFunded = successful
+    .filter(t => t.type === 'credit')
+    .reduce((sum, t) => sum + Number(t.amount || 0), 0);
+
+  const totalSpent = successful
+    .filter(t => t.type === 'debit')
+    .reduce((sum, t) => sum + Number(t.amount || 0), 0);
+
+  document.getElementById('totalFunded').textContent =
+    money(totalFunded);
+
+  document.getElementById('totalSpent').textContent =
+    money(totalSpent);
+
   const history = document.getElementById('history');
 
   history.innerHTML = tx.length
@@ -112,7 +130,6 @@ function render(){
     `).join('')
     : '<div class="small">No transactions yet.</div>';
 }
-
 
 function save(){
   console.warn('Local wallet saving is disabled. Supabase is the wallet source.');
