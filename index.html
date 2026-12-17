@@ -117,12 +117,20 @@ function render(){
 
   const history = document.getElementById('history');
 
-  history.innerHTML = tx.length
+   history.innerHTML = tx.length
     ? tx.map(t => `
-      <div class="panel">
-        <b>${t.description || 'Wallet transaction'}</b>
-        <p>${t.type}: ${money(t.amount)}</p>
-        <p>${t.status}</p>
+      <div class="panel" style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;gap:10px">
+          <b>${t.description || 'Wallet transaction'}</b>
+          <b style="color:${t.type === 'credit' ? '#16803c' : '#c62828'}">
+            ${t.type === 'credit' ? '+' : '-'}${money(t.amount)}
+          </b>
+        </div>
+
+        <p>${t.type === 'credit' ? 'Credit' : 'Debit'}</p>
+
+        <p>Status: <b>${t.status}</b></p>
+
         <small>${t.created_at
           ? new Date(t.created_at).toLocaleString()
           : ''}</small>
