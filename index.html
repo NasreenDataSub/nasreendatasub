@@ -241,7 +241,28 @@ async function loadSupabaseWallet(user){
   render();
 }
 
-async function initAuth(){if(!supabaseClient){authMessage('Supabase connection is prepared. Add your Publishable key in this file.');return}let {data:{session}}=await supabaseClient.auth.getSession();setUser(session?.user||null);supabaseClient.auth.onAuthStateChange((_event,s)=>setUser(s?.user||null))}
-render();initAuth();if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
-</script>
-</body></html>
+async function initAuth(){
+  if(!supabaseClient){
+    authMessage('Supabase client is not connected. Check the library and keys.');
+    return;
+  }
+
+  try {
+    const {data, error} =
+      await supabaseClient.auth.getSession();
+
+    if(error) throw error;
+
+    setUser(data.session?.user || null);
+
+    supabaseClient.auth.onAuthStateChange(
+      (_event, session) => {
+        setUser(session?.user || null);
+      }
+    );
+
+  } catch(error) {
+    console.error('Auth initialization error:', error);
+    authMessage('Supabase connection error: ' + error.message);
+  }
+}
