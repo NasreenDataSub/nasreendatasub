@@ -119,8 +119,11 @@ function save(){
 }
 
 function showPage(p){
-  ['home','profile','transactions'].forEach(x =>
-    document.getElementById(x).classList.toggle('hidden', x !== p)
+  ['home','profile','transactions','walletPanel'].forEach(x =>
+    document.getElementById(x).classList.toggle(
+      'hidden',
+      x === 'walletPanel' ? p !== 'home' : x !== p
+    )
   );
 }
 
