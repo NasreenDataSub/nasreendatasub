@@ -69,7 +69,9 @@ onclick="showPage('home')">Home</button><button onclick="showPage('profile')">Ac
 <label>Full name (for new registration)</label><input id="fullName" autocomplete="name" placeholder="Enter your full name">
 <label>Email address</label><input id="email" type="email" autocomplete="email" placeholder="Enter your email">
 <label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter password (8+ characters)">
-<div class="row"><button id="registerBtn" onclick="registerAccount()">Create account</button><button class="secondary" id="loginBtn" onclick="loginAccount()">Sign in</button><button class="secondary hidden" id="logoutBtn" onclick="logoutAccount()">Sign out</button></div>
+<div class="row"><button id="registerBtn" onclick="registerAccount()">Create account</button><button class="secondary" id="loginBtn" onclick="loginAccount()">Sign in</button><button type="button" onclick="resetPassword()">
+  Forgot Password?
+</button><button class="secondary hidden" id="logoutBtn" onclick="logoutAccount()">Sign out</button></div>
 <p class="small">Account registration and sign-in use Supabase Authentication. If email confirmation is enabled, check your email to confirm your account. Never reuse an important password.</p>
 </div></section>
 <section id="transactions" class="hidden"><h2>Transaction History</h2><div class="panel" id="history"><div class="small">No transactions yet.</div></div></section>
