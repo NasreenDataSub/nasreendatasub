@@ -236,6 +236,25 @@ function setUser(user){
 
 
 async function registerAccount(){if(!supabaseClient){authMessage('Supabase key has not been added yet.');return}let name=document.getElementById('fullName').value.trim(),email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;if(!name||!email||password.length<8){authMessage('Enter your name, valid email and password of at least 8 characters.');return}let {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{full_name:name},emailRedirectTo:location.origin+location.pathname}});if(error){authMessage(error.message);return}if(data.session){setUser(data.user);authMessage('Account created and signed in.')}else authMessage('Registration received. Check your email for a confirmation link.')}
+async function resetPassword(){
+  const email = document.getElementById('email').value.trim();
+
+  if(!email){
+    authMessage('Enter your registered email address first.');
+    return;
+  }
+
+  const {error} = await supabaseClient.auth.resetPasswordForEmail(email, {
+    redirectTo: 'https://nasreendatasub.github.io/nasreendatasub/'
+  });
+
+  if(error){
+    authMessage(error.message);
+    return;
+  }
+
+  authMessage('Password reset link sent. Check your email.');
+}
 async function loginAccount(){if(!supabaseClient){authMessage('Supabase key has not been added yet.');return}let email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;if(!email||!password){authMessage('Enter your email and password.');return}let {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error){authMessage(error.message);return}setUser(data.user)}
 async function logoutAccount(){if(!supabaseClient)return;let {error}=await supabaseClient.auth.signOut();if(error){authMessage(error.message);return}setUser(null)}
 
